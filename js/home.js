@@ -41,8 +41,8 @@
   function renderTranscript(text, onDone) {
     transcriptEl.innerHTML = '';
     const words = text.trim().split(/\s+/).filter(Boolean);
-    const stagger = 90;
-    const wordAnim = 450;
+    const stagger = 260;
+    const wordAnim = 1100;
 
     words.forEach((word, i) => {
       const outer = document.createElement('span');

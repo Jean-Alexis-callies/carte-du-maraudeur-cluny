@@ -135,11 +135,11 @@
 
   const walkers = [
     ...initFloor('floor-rdc', [
-      { pathId: 'path-rdc-z2', name: 'MT', baseSpeed: 40 },
-      { pathId: 'path-rdc-galnord', name: 'Roseau 133', baseSpeed: 55 },
+      { pathId: 'path-rdc-z2', name: 'MT', baseSpeed: 18 },
+      { pathId: 'path-rdc-galnord', name: 'Roseau 133', baseSpeed: 24 },
     ]),
     ...initFloor('floor-1er', [
-      { pathId: 'path-1er-z2', name: 'MT', baseSpeed: 40 },
+      { pathId: 'path-1er-z2', name: 'MT', baseSpeed: 18 },
     ]),
   ];
 
