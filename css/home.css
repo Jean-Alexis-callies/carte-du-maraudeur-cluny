@@ -178,34 +178,16 @@
   animation: reveal-in 1.1s ease forwards;
 }
 
-.reveal.show .reveal-title    { animation-delay: 0.1s; }
-.reveal.show .reveal-subtitle { animation-delay: 0.9s; }
-.reveal.show .see-map-btn     { animation-delay: 3.4s; }
+.reveal.show .see-map-btn { animation-delay: 3.6s; }
 
 @keyframes reveal-in {
   to { opacity: 1; transform: translateY(0); }
 }
 
-.reveal-title {
-  font-size: clamp(1.8rem, 5vw, 3rem);
-  line-height: 1.25;
-  margin: 0;
-}
-
-.reveal-subtitle {
-  font-style: italic;
-  color: var(--ink-soft);
-  margin: 0;
-}
-
-/* The abbey drawing reveals like ink spreading over blotting paper,
-   instead of the generic fade used by its siblings. */
+/* The poster reveals like ink spreading over blotting paper, instead of
+   the generic fade used by its siblings (the title is baked into it). */
 .abbey-frame {
-  width: min(70vw, 360px);
-  padding: 10px;
-  border: 1px solid #00000030;
-  background: #00000006;
-  box-shadow: 0 0 24px #00000018 inset;
+  width: min(82vw, 440px);
   opacity: 1;
   transform: none;
   animation: none !important;
@@ -214,8 +196,7 @@
 .abbey-drawing {
   width: 100%;
   display: block;
-  filter: grayscale(1) sepia(0.55) contrast(1.25) brightness(1.08);
-  mix-blend-mode: multiply;
+  filter: drop-shadow(0 4px 18px #00000030);
 
   --ink-r: 0%;
   -webkit-mask-image:
@@ -232,7 +213,7 @@
 }
 
 .reveal.show .abbey-drawing {
-  --ink-r: 75%;
+  --ink-r: 85%;
   transition-delay: 1.5s;
 }
 
