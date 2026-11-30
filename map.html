@@ -22,11 +22,11 @@
         <h2>Rez-de-chaussée</h2>
         <svg id="floor-rdc" viewBox="0 0 620 760" class="floor-svg" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <!-- Empreinte pointant vers +x (la direction de marche à rotation 0°) -->
+            <!-- Empreinte façon semelle de chaussure (avant-pied + talon
+                 séparés, comme sur "step dessin"), pointant vers +x. -->
             <symbol id="footprint" viewBox="-5 -3 10 6">
-              <path d="M4,0 C3.3,-1.3 1.6,-2.2 -0.5,-2.2 C-2.8,-2.2 -4,-1.2 -4,0
-                       C-4,1.2 -2.8,2.2 -0.5,2.2 C1.6,2.2 3.3,1.3 4,0 Z"
-                    fill="var(--ink-soft)"/>
+              <ellipse cx="2.1" cy="0" rx="1.9" ry="1.5" fill="var(--ink-soft)"/>
+              <ellipse cx="-2.6" cy="0" rx="1.3" ry="1.1" fill="var(--ink-soft)"/>
             </symbol>
             <pattern id="hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
               <line x1="0" y1="0" x2="0" y2="6" class="stair-hatch"/>

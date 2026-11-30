@@ -88,7 +88,7 @@
   50% { transform: scaleY(1.6); }
 }
 
-/* --- Transcript, revealed word by word like ink soaking into the page,
+/* --- Transcript, revealed all at once like ink soaking into the page,
    in the same elegant hand as Tom Jedusor's diary --- */
 .transcript {
   min-height: 2.6em;
@@ -100,20 +100,14 @@
   line-height: 1.35;
 }
 
-.transcript .word {
-  display: inline-block;
-  vertical-align: top;
-}
-
-.transcript .word-inner {
-  display: inline-block;
+.transcript.write-in {
   opacity: 0;
-  filter: blur(4px);
-  animation: word-write 1.1s ease-out forwards;
+  filter: blur(5px);
+  animation: phrase-write 1.4s ease-out forwards;
 }
 
-@keyframes word-write {
-  0%   { opacity: 0; filter: blur(5px); }
+@keyframes phrase-write {
+  0%   { opacity: 0; filter: blur(6px); }
   55%  { opacity: 0.75; filter: blur(1.5px); }
   100% { opacity: 1; filter: blur(0); }
 }

@@ -37,29 +37,17 @@
     return n.includes(REQUIRED_KEYWORD) && OPTIONAL_KEYWORDS.some((k) => n.includes(k));
   }
 
-  // Révèle le texte entendu mot par mot, comme une écriture à l'encre.
+  // Révèle le texte entendu d'un coup, comme une encre qui s'imprègne
+  // dans la page.
   function renderTranscript(text, onDone) {
-    transcriptEl.innerHTML = '';
-    const words = text.trim().split(/\s+/).filter(Boolean);
-    const stagger = 260;
-    const wordAnim = 1100;
+    transcriptEl.classList.remove('write-in');
+    transcriptEl.textContent = '';
+    void transcriptEl.offsetWidth;
+    transcriptEl.textContent = text.trim();
+    transcriptEl.classList.add('write-in');
 
-    words.forEach((word, i) => {
-      const outer = document.createElement('span');
-      outer.className = 'word';
-      const inner = document.createElement('span');
-      inner.className = 'word-inner';
-      inner.textContent = word;
-      inner.style.animationDelay = `${i * stagger}ms`;
-      outer.appendChild(inner);
-      transcriptEl.appendChild(outer);
-      if (i < words.length - 1) {
-        transcriptEl.appendChild(document.createTextNode(' '));
-      }
-    });
-
-    const totalDelay = words.length * stagger + wordAnim + 350;
-    if (onDone) setTimeout(onDone, totalDelay);
+    const PHRASE_ANIM_MS = 1400;
+    if (onDone) setTimeout(onDone, PHRASE_ANIM_MS);
   }
 
   function showFailure() {

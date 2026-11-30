@@ -1,14 +1,5 @@
 .DS_Store
-.previews/
 
-# Sources brutes non destinées au site (photos de plans, références copyright...)
-*.HEIC
-*.heic
-carte du maraudeur.jpg
-exemples pas et nom.gif
-apparition carte.gif
-apparition texte.gif
-police tom riddle.jpg
-dessin cluny.png
-Abbaye Cluny.jpg
-texture-papier-parchemin-ancien-fond-ecran_118047-9726.avif
+# Matériel de référence brut (photos de plans, images/gifs copyright utilisés
+# uniquement comme inspiration de direction artistique) : jamais publié.
+references/
