@@ -1,0 +1,162 @@
+@property --ink-r {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+
+/* --- Conteneur : même emplacement que l'ancien cadre --- */
+.poster-reveal {
+  position: relative;
+  width: min(82vw, 440px);
+  /* ratio réel de l'affiche fournie (1029 x 1529) */
+  aspect-ratio: 1029 / 1529;
+}
+
+/* Les bandes composent d'abord normalement entre elles (isolation), puis
+   le groupe entier se fond dans le parchemin en un seul bloc : fondre
+   chaque bande séparément ferait un double-fondu (donc une ligne plus
+   sombre) à chaque chevauchement de couture. */
+.poster-bands {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  mix-blend-mode: multiply;
+}
+
+/* --- Bandes : 5 copies superposées de la même image, chacune ne
+   laissant voir qu'une tranche horizontale précise. --- */
+.poster-band {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+
+  /* Bords gauche/droite en permanence adoucis (vrais bords du poster sur
+     toutes les bandes). Le haut/bas n'est adouci que sur les bandes qui
+     touchent le vrai bord du poster (1 en haut, 6 en bas) : une bande du
+     milieu (2, 3, 4) doit rester à pleine opacité jusqu'à sa propre
+     découpe, sinon la couture avec sa voisine devient visible. */
+  --edge-x: linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  mask-image: var(--edge-x);
+}
+
+.poster-band.show { opacity: 1; }
+
+/* Chaque découpe chevauche sa voisine de ~0,5 % pour éviter tout
+   interstice d'un demi-pixel entre deux bandes (arrondi sous-pixel). */
+.poster-band--1 { clip-path: inset(0% 0 80.5% 0); }
+.poster-band--2 { clip-path: inset(18.5% 0 67% 0); }
+.poster-band--3 { clip-path: inset(32% 0 52.5% 0); }
+.poster-band--6 { clip-path: inset(89.5% 0 0% 0); }
+
+/* mask-composite prend UNE valeur PAR COUCHE (pas par jointure) : pour N
+   couches il faut N valeurs, sans quoi la liste boucle et décale tout. */
+.poster-band--1 {
+  --edge-y-top: linear-gradient(to bottom, transparent 0%, #000 10%, #000 100%);
+  mask-image: var(--edge-x), var(--edge-y-top);
+  mask-composite: add, intersect;
+}
+
+.poster-band--6 {
+  --edge-y-bottom: linear-gradient(to bottom, #000 0%, #000 90%, transparent 100%);
+  mask-image: var(--edge-x), var(--edge-y-bottom);
+  mask-composite: add, intersect;
+}
+
+/* La grande illustration (tour, bâtiments, sceau) garde l'effet de tâche
+   d'encre qui grandit, au lieu d'un simple fondu de bande. */
+.poster-band--4 {
+  clip-path: inset(46.5% 0 9.5% 0);
+  --ink-r: 0%;
+  mask-image:
+    radial-gradient(circle at 46% 42%, #000 0%, #000 var(--ink-r), transparent calc(var(--ink-r) + 16%)),
+    radial-gradient(circle at 62% 58%, #000 0%, #000 calc(var(--ink-r) * 0.85), transparent calc(var(--ink-r) * 0.85 + 14%)),
+    radial-gradient(circle at 38% 66%, #000 0%, #000 calc(var(--ink-r) * 0.7), transparent calc(var(--ink-r) * 0.7 + 12%)),
+    var(--edge-x);
+  mask-composite: add, add, add, intersect;
+  transition: --ink-r 3.2s cubic-bezier(0.2, 0.7, 0.3, 1);
+  opacity: 1; /* la visibilité est pilotée par --ink-r, pas par l'opacité */
+}
+
+.poster-band--4.show { --ink-r: 95%; }
+
+/* --- Esquisses à l'encre : tracé rapide qui s'efface quand la bande
+   réelle apparaît dessous. --- */
+.poster-sketch {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 1;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.poster-sketch--1 { clip-path: inset(0% 0 81% 0); }
+.poster-sketch--2 { clip-path: inset(19% 0 67.5% 0); }
+.poster-sketch--3 { clip-path: inset(32.5% 0 53% 0); }
+.poster-sketch--6 { clip-path: inset(90% 0 0% 0); }
+
+.poster-sketch .draw-path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.6;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 260;
+  stroke-dashoffset: 260;
+}
+
+.poster-sketch.draw .draw-path {
+  animation: sketch-draw 0.9s ease-out forwards;
+}
+
+.poster-sketch.fade-out {
+  opacity: 0;
+}
+
+@keyframes sketch-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+/* --- Le sceau : tombe en place façon cachet de cire, puis s'efface
+   pour révéler le vrai sceau déjà visible dans l'illustration. --- */
+.poster-seal-flourish {
+  position: absolute;
+  top: 50%;
+  left: 26%;
+  width: 48%;
+  height: 40%;
+  clip-path: polygon(50% 0%, 100% 42%, 78% 100%, 18% 92%, 0% 38%);
+  background: radial-gradient(circle at 45% 35%, #8a2a2a 0%, #6e1818 60%, #4e0f0f 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  opacity: 0;
+  transform: scale(1.5) rotate(-8deg);
+  transition: opacity 0.35s ease 0.55s, transform 0.6s cubic-bezier(0.3, 1.6, 0.4, 1);
+}
+
+.poster-seal-flourish span {
+  font-family: 'MedievalSharp', cursive;
+  color: #e9d9b8;
+  font-size: clamp(0.7rem, 2.8vw, 0.95rem);
+  line-height: 1.25;
+  text-shadow: 0 1px 2px #00000060;
+}
+
+.poster-seal-flourish.stamp {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+.poster-seal-flourish.dissolve {
+  opacity: 0;
+  transition: opacity 0.7s ease;
+  transform: none;
+}

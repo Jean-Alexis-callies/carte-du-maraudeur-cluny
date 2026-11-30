@@ -6,6 +6,7 @@
   <title>La Carte du Maraudeur de Cluny</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/reveal.css">
 </head>
 <body class="home-body">
 
@@ -22,8 +23,36 @@
     </form>
 
     <section id="reveal" class="reveal hidden">
-      <div class="abbey-frame">
-        <img src="assets/img/reveal-poster.webp" alt="La carte du maraudeur de Cluny, une carte de Roseau 133" class="abbey-drawing">
+      <div class="poster-reveal" id="posterReveal">
+
+        <div class="poster-bands">
+          <img class="poster-band poster-band--1" src="assets/img/reveal-poster.webp" alt="">
+          <img class="poster-band poster-band--2" src="assets/img/reveal-poster.webp" alt="">
+          <img class="poster-band poster-band--3" src="assets/img/reveal-poster.webp" alt="">
+          <img class="poster-band poster-band--4" src="assets/img/reveal-poster.webp" alt="La carte du maraudeur de Cluny, une carte de Roseau 133">
+          <img class="poster-band poster-band--6" src="assets/img/reveal-poster.webp" alt="">
+        </div>
+
+        <svg class="poster-sketch poster-sketch--1" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path class="draw-path" d="M4,55 C18,30 28,78 42,52 C56,26 64,80 78,50 C86,34 90,48 96,40"/>
+        </svg>
+
+        <svg class="poster-sketch poster-sketch--2" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path class="draw-path" d="M22,70 C34,58 66,58 78,70 M16,68 C13,65 13,71 16,69 M84,69 C87,66 87,72 84,70"/>
+        </svg>
+
+        <svg class="poster-sketch poster-sketch--3" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path class="draw-path" d="M14,30 C28,20 30,42 18,48 C6,53 4,32 14,30 Z"/>
+        </svg>
+
+        <div class="poster-seal-flourish" id="posterSeal">
+          <span>La<br>Carte du<br>Marauder<br>de Cluny</span>
+        </div>
+
+        <svg class="poster-sketch poster-sketch--6" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path class="draw-path" d="M4,50 C14,30 24,70 34,50 C44,30 54,70 64,50 C74,30 84,70 94,50"/>
+        </svg>
+
       </div>
       <a href="map.html" class="see-map-btn">Voir la carte</a>
     </section>
@@ -47,6 +76,7 @@
 
   </main>
 
+  <script src="js/reveal.js"></script>
   <script src="js/home.js"></script>
 </body>
 </html>
