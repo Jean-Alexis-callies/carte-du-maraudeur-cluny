@@ -1,15 +1,17 @@
 (() => {
   const micBtn = document.getElementById('micBtn');
-  const micHint = document.getElementById('micHint');
   const listeningIndicator = document.getElementById('listeningIndicator');
+  const transcriptEl = document.getElementById('transcriptDisplay');
   const feedbackEl = document.getElementById('feedbackMsg');
   const fallbackForm = document.getElementById('fallbackForm');
   const fallbackInput = document.getElementById('fallbackInput');
   const revealSection = document.getElementById('reveal');
 
-  // Mots-clés requis pour un matching "souple" : tolère les erreurs de
-  // transcription (ponctuation, accents, "solennellement" mal entendu, etc.)
-  const REQUIRED_KEYWORDS = ['jure', 'mauvais'];
+  // Matching souple : "mauvais(es)" est le mot qui porte le sens et doit
+  // toujours être reconnu, mais "jure" ou "intentions" suffit en plus pour
+  // tolérer qu'un des deux soit mal entendu/avalé par la reconnaissance.
+  const REQUIRED_KEYWORD = 'mauvais';
+  const OPTIONAL_KEYWORDS = ['jure', 'intention'];
 
   const FAILURE_MESSAGES = [
     "La carte reste muette. Tes intentions ne sont pas encore assez mauvaises.",
@@ -32,7 +34,32 @@
 
   function isGoodPhrase(transcript) {
     const n = normalize(transcript);
-    return REQUIRED_KEYWORDS.every((k) => n.includes(k));
+    return n.includes(REQUIRED_KEYWORD) && OPTIONAL_KEYWORDS.some((k) => n.includes(k));
+  }
+
+  // Révèle le texte entendu mot par mot, comme une écriture à l'encre.
+  function renderTranscript(text, onDone) {
+    transcriptEl.innerHTML = '';
+    const words = text.trim().split(/\s+/).filter(Boolean);
+    const stagger = 90;
+    const wordAnim = 450;
+
+    words.forEach((word, i) => {
+      const outer = document.createElement('span');
+      outer.className = 'word';
+      const inner = document.createElement('span');
+      inner.className = 'word-inner';
+      inner.textContent = word;
+      inner.style.animationDelay = `${i * stagger}ms`;
+      outer.appendChild(inner);
+      transcriptEl.appendChild(outer);
+      if (i < words.length - 1) {
+        transcriptEl.appendChild(document.createTextNode(' '));
+      }
+    });
+
+    const totalDelay = words.length * stagger + wordAnim + 350;
+    if (onDone) setTimeout(onDone, totalDelay);
   }
 
   function showFailure() {
@@ -47,11 +74,16 @@
   function revealMap() {
     feedbackEl.textContent = '';
     micBtn.disabled = true;
-    micHint.classList.add('hidden');
     listeningIndicator.classList.add('hidden');
     fallbackForm.classList.add('hidden');
     revealSection.classList.remove('hidden');
-    requestAnimationFrame(() => revealSection.classList.add('show'));
+    // Forcer un rendu intermédiaire avant d'ajouter "show", sinon le
+    // navigateur saute la transition (l'élément passait de display:none
+    // directement à son état final dans la même frame).
+    void revealSection.offsetWidth;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => revealSection.classList.add('show'));
+    });
   }
 
   const SpeechRecognitionImpl = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -67,6 +99,7 @@
     micBtn.addEventListener('click', () => {
       if (listening) return;
       feedbackEl.textContent = '';
+      transcriptEl.textContent = '';
       listeningIndicator.classList.remove('hidden');
       micBtn.classList.add('listening');
       try {
@@ -80,17 +113,18 @@
     recognition.addEventListener('result', (event) => {
       const alternatives = event.results[0];
       let matched = false;
+      let chosen = alternatives[0].transcript;
       for (let i = 0; i < alternatives.length; i++) {
         if (isGoodPhrase(alternatives[i].transcript)) {
           matched = true;
+          chosen = alternatives[i].transcript;
           break;
         }
       }
-      if (matched) {
-        revealMap();
-      } else {
-        showFailure();
-      }
+      renderTranscript(chosen, () => {
+        if (matched) revealMap();
+        else showFailure();
+      });
     });
 
     recognition.addEventListener('end', () => {
@@ -114,17 +148,17 @@
   } else {
     // Navigateur sans reconnaissance vocale : repli sur un champ texte.
     micBtn.classList.add('hidden');
-    micHint.classList.add('hidden');
     fallbackForm.classList.remove('hidden');
 
     fallbackForm.addEventListener('submit', (event) => {
       event.preventDefault();
-      if (isGoodPhrase(fallbackInput.value)) {
-        revealMap();
-      } else {
-        showFailure();
-        fallbackInput.value = '';
-      }
+      const value = fallbackInput.value;
+      const matched = isGoodPhrase(value);
+      renderTranscript(value, () => {
+        if (matched) revealMap();
+        else showFailure();
+      });
+      fallbackInput.value = '';
     });
   }
 })();

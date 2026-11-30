@@ -1,3 +1,9 @@
+@property --ink-r {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+
 .home {
   position: relative;
   min-height: 100vh;
@@ -6,24 +12,36 @@
   align-items: center;
   justify-content: center;
   gap: 1.2rem;
-  padding: 2rem 1.2rem;
+  padding: 2rem 1.2rem 9rem;
   text-align: center;
 }
 
-/* --- Mic button, discreet, ink-drawn --- */
+/* --- Mic dock, anchored discreetly at the bottom --- */
+.mic-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 6%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  z-index: 10;
+}
+
 .mic-btn {
-  width: 64px;
-  height: 64px;
-  padding: 10px;
+  width: 56px;
+  height: 56px;
+  padding: 9px;
   border-radius: 50%;
   border: 1.5px solid var(--ink-soft);
   background: transparent;
-  opacity: 0.55;
+  opacity: 0.5;
   transition: opacity 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .mic-btn:hover {
-  opacity: 0.9;
+  opacity: 0.85;
   transform: scale(1.05);
 }
 
@@ -34,7 +52,7 @@
 }
 
 .mic-btn:disabled {
-  opacity: 0.15;
+  opacity: 0.12;
   cursor: default;
   transform: none;
   animation: none;
@@ -46,27 +64,18 @@
   100% { box-shadow: 0 0 0 0 rgba(43, 29, 20, 0); }
 }
 
-.mic-hint {
-  font-style: italic;
-  color: var(--ink-soft);
-  font-size: 1.05rem;
-  max-width: 24rem;
-  opacity: 0.85;
-}
-
 /* --- Listening indicator --- */
 .listening-indicator {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 4px;
   color: var(--ink-soft);
-  font-style: italic;
 }
 
 .wave {
   display: inline-block;
-  width: 5px;
-  height: 14px;
+  width: 4px;
+  height: 11px;
   background: var(--ink-soft);
   border-radius: 2px;
   animation: wave-bounce 0.9s ease-in-out infinite;
@@ -77,6 +86,34 @@
 @keyframes wave-bounce {
   0%, 100% { transform: scaleY(0.5); }
   50% { transform: scaleY(1.6); }
+}
+
+/* --- Transcript, revealed word by word in a handwritten ink --- */
+.transcript {
+  min-height: 2.4em;
+  max-width: 34rem;
+  font-family: 'Caveat', cursive;
+  font-weight: 700;
+  font-size: 1.9rem;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.transcript .word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+.transcript .word-inner {
+  display: inline-block;
+  transform: translateY(100%);
+  opacity: 0;
+  animation: word-write 0.45s ease forwards;
+}
+
+@keyframes word-write {
+  to { transform: translateY(0); opacity: 1; }
 }
 
 /* --- Feedback --- */
@@ -141,10 +178,9 @@
   animation: reveal-in 1.1s ease forwards;
 }
 
-.reveal.show .reveal-title   { animation-delay: 0.1s; }
-.reveal.show .reveal-subtitle{ animation-delay: 0.9s; }
-.reveal.show .abbey-frame    { animation-delay: 1.7s; }
-.reveal.show .see-map-btn    { animation-delay: 2.9s; }
+.reveal.show .reveal-title    { animation-delay: 0.1s; }
+.reveal.show .reveal-subtitle { animation-delay: 0.9s; }
+.reveal.show .see-map-btn     { animation-delay: 3.4s; }
 
 @keyframes reveal-in {
   to { opacity: 1; transform: translateY(0); }
@@ -162,12 +198,17 @@
   margin: 0;
 }
 
+/* The abbey drawing reveals like ink spreading over blotting paper,
+   instead of the generic fade used by its siblings. */
 .abbey-frame {
   width: min(70vw, 360px);
   padding: 10px;
   border: 1px solid #00000030;
   background: #00000006;
   box-shadow: 0 0 24px #00000018 inset;
+  opacity: 1;
+  transform: none;
+  animation: none !important;
 }
 
 .abbey-drawing {
@@ -175,6 +216,24 @@
   display: block;
   filter: grayscale(1) sepia(0.55) contrast(1.25) brightness(1.08);
   mix-blend-mode: multiply;
+
+  --ink-r: 0%;
+  -webkit-mask-image:
+    radial-gradient(circle at 46% 42%, #000 0%, #000 var(--ink-r), transparent calc(var(--ink-r) + 16%)),
+    radial-gradient(circle at 62% 58%, #000 0%, #000 calc(var(--ink-r) * 0.85), transparent calc(var(--ink-r) * 0.85 + 14%)),
+    radial-gradient(circle at 38% 66%, #000 0%, #000 calc(var(--ink-r) * 0.7), transparent calc(var(--ink-r) * 0.7 + 12%));
+  mask-image:
+    radial-gradient(circle at 46% 42%, #000 0%, #000 var(--ink-r), transparent calc(var(--ink-r) + 16%)),
+    radial-gradient(circle at 62% 58%, #000 0%, #000 calc(var(--ink-r) * 0.85), transparent calc(var(--ink-r) * 0.85 + 14%)),
+    radial-gradient(circle at 38% 66%, #000 0%, #000 calc(var(--ink-r) * 0.7), transparent calc(var(--ink-r) * 0.7 + 12%));
+  -webkit-mask-composite: source-over;
+  mask-composite: add;
+  transition: --ink-r 2.4s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.reveal.show .abbey-drawing {
+  --ink-r: 75%;
+  transition-delay: 1.5s;
 }
 
 .see-map-btn {

@@ -74,7 +74,9 @@
       use.setAttribute('width', '10');
       use.setAttribute('height', '10');
       use.setAttribute('class', 'footprint');
-      use.setAttribute('transform', `translate(${fx.toFixed(1)} ${fy.toFixed(1)}) rotate(${(angleDeg + 90).toFixed(1)}) scale(1.6)`);
+      // Le symbole #footprint pointe déjà vers +x à rotation 0°, donc on
+      // applique directement l'angle de marche, sans décalage additionnel.
+      use.setAttribute('transform', `translate(${fx.toFixed(1)} ${fy.toFixed(1)}) rotate(${angleDeg.toFixed(1)}) scale(1.6)`);
       this.svg.querySelector('.footsteps-layer').appendChild(use);
 
       requestAnimationFrame(() => {

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=MedievalSharp&family=IM+Fell+English:ital@0;1&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=MedievalSharp&family=IM+Fell+English:ital@0;1&family=Caveat:wght@500;700&display=swap');
 
 :root {
   --parchment: #e8d9b0;
@@ -22,13 +22,10 @@ body {
   margin: 0;
   min-height: 100vh;
   background-color: var(--parchment);
-  background-image:
-    radial-gradient(ellipse at 15% 20%, #00000012 0%, transparent 40%),
-    radial-gradient(ellipse at 85% 10%, #00000010 0%, transparent 35%),
-    radial-gradient(ellipse at 75% 90%, #00000014 0%, transparent 45%),
-    radial-gradient(ellipse at 10% 85%, #00000010 0%, transparent 40%),
-    repeating-linear-gradient(0deg, #00000005 0px, transparent 2px, transparent 4px),
-    linear-gradient(135deg, var(--parchment) 0%, var(--parchment-dark) 100%);
+  background-image: url('../assets/img/parchment-bg.avif');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
   color: var(--ink);
   font-family: 'IM Fell English', serif;
   overflow-x: hidden;
