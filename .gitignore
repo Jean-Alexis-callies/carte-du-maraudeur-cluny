@@ -1,0 +1,10 @@
+.DS_Store
+.previews/
+
+# Sources brutes non destinées au site (photos de plans, références copyright...)
+*.HEIC
+*.heic
+carte du maraudeur.jpg
+exemples pas et nom.gif
+dessin cluny.png
+Abbaye Cluny.jpg

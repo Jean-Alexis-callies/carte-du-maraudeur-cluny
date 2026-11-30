@@ -1,0 +1,64 @@
+@import url('https://fonts.googleapis.com/css2?family=MedievalSharp&family=IM+Fell+English:ital@0;1&display=swap');
+
+:root {
+  --parchment: #e8d9b0;
+  --parchment-dark: #d8c594;
+  --parchment-shadow: #a6865720;
+  --ink: #2b1d14;
+  --ink-soft: #4a3a28;
+  --ink-red: #7a1f1f;
+  --border-radius: 6px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--parchment);
+  background-image:
+    radial-gradient(ellipse at 15% 20%, #00000012 0%, transparent 40%),
+    radial-gradient(ellipse at 85% 10%, #00000010 0%, transparent 35%),
+    radial-gradient(ellipse at 75% 90%, #00000014 0%, transparent 45%),
+    radial-gradient(ellipse at 10% 85%, #00000010 0%, transparent 40%),
+    repeating-linear-gradient(0deg, #00000005 0px, transparent 2px, transparent 4px),
+    linear-gradient(135deg, var(--parchment) 0%, var(--parchment-dark) 100%);
+  color: var(--ink);
+  font-family: 'IM Fell English', serif;
+  overflow-x: hidden;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 18vw 2vw #2b1d1455;
+  z-index: 50;
+}
+
+h1, h2, .display-font {
+  font-family: 'MedievalSharp', cursive;
+  font-weight: 400;
+  color: var(--ink);
+  letter-spacing: 0.02em;
+}
+
+a {
+  color: var(--ink-red);
+}
+
+.hidden {
+  display: none !important;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}

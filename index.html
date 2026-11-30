@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>La Carte du Maraudeur de Cluny</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/home.css">
+</head>
+<body class="home-body">
+
+  <main class="home">
+
+    <button id="micBtn" class="mic-btn" aria-label="Parler à la carte" title="Prononce la formule…">
+      <svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true">
+        <path d="M32 6c-5 0-9 4-9 9v17c0 5 4 9 9 9s9-4 9-9V15c0-5-4-9-9-9z"
+              fill="none" stroke="var(--ink)" stroke-width="2.4"/>
+        <path d="M16 28v3c0 9 7 16 16 16s16-7 16-16v-3"
+              fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/>
+        <line x1="32" y1="47" x2="32" y2="56" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/>
+        <line x1="23" y1="56" x2="41" y2="56" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+    </button>
+
+    <p id="micHint" class="mic-hint">Touche le micro, et prononce la formule qui convient…</p>
+
+    <div id="listeningIndicator" class="listening-indicator hidden" aria-live="polite">
+      <span class="wave"></span><span class="wave"></span><span class="wave"></span>
+      <span class="listening-text">Je t'écoute…</span>
+    </div>
+
+    <p id="feedbackMsg" class="feedback-msg" aria-live="polite"></p>
+
+    <form id="fallbackForm" class="fallback-form hidden">
+      <label for="fallbackInput">Ton navigateur ne sait pas écouter. Écris la formule :</label>
+      <input type="text" id="fallbackInput" autocomplete="off" placeholder="Je jure solennellement que…">
+      <button type="submit">Murmurer</button>
+    </form>
+
+    <section id="reveal" class="reveal hidden">
+      <h1 class="reveal-title">La carte du maraudeur<br>de Cluny</h1>
+      <p class="reveal-subtitle">une carte de Roseau 133</p>
+      <div class="abbey-frame">
+        <img src="assets/img/abbaye-cluny.jpg" alt="L'abbaye de Cluny" class="abbey-drawing">
+      </div>
+      <a href="map.html" class="see-map-btn">Voir la carte</a>
+    </section>
+
+  </main>
+
+  <script src="js/home.js"></script>
+</body>
+</html>
