@@ -72,7 +72,6 @@
     requestAnimationFrame(() => {
       requestAnimationFrame(() => revealSection.classList.add('show'));
     });
-    if (window.startPosterReveal) window.startPosterReveal();
   }
 
   const SpeechRecognitionImpl = window.SpeechRecognition || window.webkitSpeechRecognition;
