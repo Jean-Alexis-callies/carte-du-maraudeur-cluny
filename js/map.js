@@ -1,6 +1,13 @@
 (() => {
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
+  const mapWrap = document.querySelector('.map-wrap');
+  if (mapWrap) {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => mapWrap.classList.add('show'));
+    });
+  }
+
   class Walker {
     constructor({ svg, pathEl, name, baseSpeed = 45 }) {
       this.svg = svg;
