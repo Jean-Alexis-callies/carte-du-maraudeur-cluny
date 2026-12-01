@@ -16,119 +16,29 @@
       <a href="index.html" class="back-link">← Replier la carte</a>
     </header>
 
-    <div class="floors">
+    <div class="plan-panel">
+      <svg id="floor-ancienne" viewBox="0 0 1672 941" class="plan-svg" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- Empreinte façon semelle de chaussure (avant-pied + talon
+               séparés, comme sur "step dessin"), pointant vers +x. -->
+          <symbol id="footprint" viewBox="-5 -3 10 6">
+            <ellipse cx="2.1" cy="0" rx="1.9" ry="1.5" fill="var(--ink-soft)"/>
+            <ellipse cx="-2.6" cy="0" rx="1.3" ry="1.1" fill="var(--ink-soft)"/>
+          </symbol>
+        </defs>
 
-      <div class="floor-panel">
-        <h2>Rez-de-chaussée</h2>
-        <svg id="floor-rdc" viewBox="0 0 620 760" class="floor-svg" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <!-- Empreinte façon semelle de chaussure (avant-pied + talon
-                 séparés, comme sur "step dessin"), pointant vers +x. -->
-            <symbol id="footprint" viewBox="-5 -3 10 6">
-              <ellipse cx="2.1" cy="0" rx="1.9" ry="1.5" fill="var(--ink-soft)"/>
-              <ellipse cx="-2.6" cy="0" rx="1.3" ry="1.1" fill="var(--ink-soft)"/>
-            </symbol>
-            <pattern id="hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
-              <line x1="0" y1="0" x2="0" y2="6" class="stair-hatch"/>
-            </pattern>
-          </defs>
+        <image href="assets/img/plan-ancienne.jpg" x="0" y="0" width="1672" height="941"/>
 
-          <!-- Corridors -->
-          <rect class="room-fill" x="160" y="250" width="280" height="70"/>
-          <text class="room-label" x="300" y="290">Gal&#8217;s Nord</text>
+        <!-- Chemins de marche (invisibles, utilisés pour l'animation) :
+             le cloître carré (le "Z&#178;") et le jardin en X au nord. -->
+        <path id="path-cloitre" d="M930,445 L1065,445 L1065,575 L930,575 Z" fill="none" stroke="none"/>
+        <path id="path-jardins" d="M965,250 L1175,250 L1175,310 L965,310 Z" fill="none" stroke="none"/>
 
-          <rect class="room-fill" x="160" y="480" width="280" height="55"/>
-          <text class="room-label" x="300" y="512">Gal&#8217;s Sud</text>
-
-          <rect class="room-fill" x="100" y="320" width="120" height="160"/>
-          <text class="room-label" x="160" y="404" transform="rotate(-90 160 404)">Gal&#8217;s Ouest</text>
-
-          <rect class="room-fill z2-fill" x="220" y="320" width="160" height="160"/>
-          <text class="room-label" x="300" y="406" font-size="20">Z&#178;</text>
-
-          <rect class="room-fill" x="250" y="535" width="90" height="55"/>
-          <text class="room-label" x="295" y="567">Enfer</text>
-
-          <rect class="room-fill" x="40" y="480" width="120" height="55"/>
-          <text class="room-label" x="100" y="512">Gal&#8217;s Rouge</text>
-
-          <rect class="room-fill" x="40" y="535" width="160" height="50"/>
-          <text class="room-label" x="120" y="565">Gal&#8217;s à Madame</text>
-
-          <rect class="room-fill" x="40" y="585" width="55" height="130"/>
-          <text class="room-label" x="67" y="655" transform="rotate(-90 67 655)">Gal&#8217;s Noire</text>
-
-          <rect class="room-fill" x="95" y="610" width="70" height="55"/>
-          <text class="room-label" x="130" y="642" font-size="11">Gal&#8217;s du Bev</text>
-
-          <rect class="room-fill" x="440" y="480" width="60" height="180"/>
-          <text class="room-label" x="470" y="575" transform="rotate(-90 470 575)">Gal&#8217;s à fourgon</text>
-
-          <rect class="room-fill" x="440" y="660" width="110" height="50"/>
-          <text class="room-label" x="495" y="690" font-size="11">Espace fontaine</text>
-
-          <!-- Escaliers -->
-          <rect class="room-fill" style="fill:url(#hatch)" x="460" y="255" width="35" height="60"/>
-          <rect class="room-fill" style="fill:url(#hatch)" x="10" y="650" width="30" height="50"/>
-
-          <!-- Chemins de marche (invisibles, utilisés pour l'animation) -->
-          <path id="path-rdc-z2" d="M252,352 L348,352 L348,448 L252,448 Z" fill="none" stroke="none"/>
-          <path id="path-rdc-galnord" d="M185,285 L415,285" fill="none" stroke="none"/>
-
-          <!-- Calques de pas -->
-          <g class="footsteps-layer"></g>
-          <!-- Étiquettes des marcheurs -->
-          <g class="walker-labels"></g>
-        </svg>
-      </div>
-
-      <div class="floor-panel">
-        <h2>1er étage — L'Ancienne</h2>
-        <svg id="floor-1er" viewBox="0 0 620 760" class="floor-svg" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <pattern id="hatch2" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
-              <line x1="0" y1="0" x2="0" y2="6" class="stair-hatch"/>
-            </pattern>
-          </defs>
-
-          <rect class="room-fill" x="160" y="250" width="280" height="70"/>
-          <text class="room-label" x="300" y="290">Grande Galerie</text>
-
-          <rect class="room-fill" x="100" y="320" width="120" height="220"/>
-          <text class="room-label" x="160" y="434" transform="rotate(-90 160 434)">Gal&#8217;s à Joleb&#8217;s</text>
-
-          <rect class="room-fill z2-fill" x="220" y="320" width="160" height="160"/>
-          <text class="room-label" x="300" y="406" font-size="20">Z&#178;</text>
-
-          <rect class="room-fill" x="440" y="340" width="60" height="200"/>
-          <text class="room-label" x="470" y="444" transform="rotate(-90 470 444)">Gal&#8217;s à usin&#8217;s</text>
-
-          <!-- Escaliers -->
-          <rect class="room-fill" style="fill:url(#hatch2)" x="100" y="250" width="60" height="60"/>
-          <text class="room-label" x="130" y="246" font-size="10">Escal&#8217;s Ave Maria</text>
-
-          <rect class="room-fill" style="fill:url(#hatch2)" x="440" y="270" width="60" height="60"/>
-          <text class="room-label" x="470" y="266" font-size="10">Escal&#8217;s d&#8217;Honis</text>
-
-          <rect class="room-fill" style="fill:url(#hatch2)" x="170" y="296" width="36" height="34"/>
-          <text class="room-label" x="188" y="290" font-size="9">Escal&#8217;s Sud</text>
-
-          <rect class="room-fill" style="fill:url(#hatch2)" x="60" y="190" width="40" height="50"/>
-          <text class="room-label" x="80" y="186" font-size="9">Escal&#8217;s Ouest</text>
-
-          <rect class="room-fill" style="fill:url(#hatch2)" x="520" y="200" width="40" height="50"/>
-          <text class="room-label" x="540" y="196" font-size="9">Escal&#8217;s Nord</text>
-
-          <!-- toiture décorative -->
-          <polyline points="80,190 300,150 540,200" fill="none" stroke="var(--ink-soft)" stroke-width="1.5" opacity="0.5"/>
-
-          <path id="path-1er-z2" d="M252,352 L348,352 L348,448 L252,448 Z" fill="none" stroke="none"/>
-
-          <g class="footsteps-layer"></g>
-          <g class="walker-labels"></g>
-        </svg>
-      </div>
-
+        <!-- Calques de pas -->
+        <g class="footsteps-layer"></g>
+        <!-- Étiquettes des marcheurs -->
+        <g class="walker-labels"></g>
+      </svg>
     </div>
   </div>
 
