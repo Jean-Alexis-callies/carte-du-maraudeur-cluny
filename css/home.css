@@ -106,23 +106,22 @@
   100% { opacity: 1; filter: blur(0); }
 }
 
-/* --- Feedback --- */
+/* --- Feedback : même écriture que la transcription, mais une
+   encre qui s'imprègne plus lentement. --- */
 .feedback-msg {
   min-height: 1.6em;
-  max-width: 26rem;
+  max-width: 28rem;
   color: var(--ink-red);
-  font-family: 'MedievalSharp', cursive;
-  font-size: 1.05rem;
+  font-family: 'Sacramento', cursive;
+  font-weight: 400;
+  font-size: 1.8rem;
+  line-height: 1.3;
 }
 
-.feedback-msg.shake {
-  animation: shake 0.4s;
-}
-
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-6px); }
-  75% { transform: translateX(6px); }
+.feedback-msg.write-in {
+  opacity: 0;
+  filter: blur(5px);
+  animation: phrase-write 2.6s ease-out forwards;
 }
 
 /* --- Fallback form --- */
@@ -177,12 +176,18 @@
   display: block;
 
   --ink-r: 0%;
+  /* Les franges de dégradé (+6/5/4%) sont volontairement resserrées :
+     avec les +18/16/14% d'origine, la zone encore translucide des trois
+     cercles suffisait déjà à rendre le sujet central (le château) lisible
+     dès les tout premiers pourcents de --ink-r, et toute la suite de la
+     transition ne révélait plus que le pourtour, invisible à l'oeil :
+     la tâche d'encre semblait se répandre d'un coup au lieu de grandir. */
   mask-image:
-    radial-gradient(circle at 48% 45%, #000 0%, #000 var(--ink-r), transparent calc(var(--ink-r) + 18%)),
-    radial-gradient(circle at 65% 60%, #000 0%, #000 calc(var(--ink-r) * 0.85), transparent calc(var(--ink-r) * 0.85 + 16%)),
-    radial-gradient(circle at 32% 65%, #000 0%, #000 calc(var(--ink-r) * 0.7), transparent calc(var(--ink-r) * 0.7 + 14%));
+    radial-gradient(circle at 48% 45%, #000 0%, #000 var(--ink-r), transparent calc(var(--ink-r) + 6%)),
+    radial-gradient(circle at 65% 60%, #000 0%, #000 calc(var(--ink-r) * 0.85), transparent calc(var(--ink-r) * 0.85 + 5%)),
+    radial-gradient(circle at 32% 65%, #000 0%, #000 calc(var(--ink-r) * 0.7), transparent calc(var(--ink-r) * 0.7 + 4%));
   mask-composite: add, add, add;
-  transition: --ink-r 4s cubic-bezier(0.2, 0.7, 0.3, 1);
+  transition: --ink-r 7s ease;
 }
 
 .reveal.show .reveal-background {
@@ -210,7 +215,7 @@
 
 .reveal.show .see-map-btn {
   animation: reveal-in 1.1s ease forwards;
-  animation-delay: 4.6s;
+  animation-delay: 7.8s;
 }
 
 @keyframes reveal-in {

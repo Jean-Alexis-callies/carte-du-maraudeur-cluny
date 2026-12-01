@@ -52,11 +52,11 @@
 
   function showFailure() {
     const msg = FAILURE_MESSAGES[Math.floor(Math.random() * FAILURE_MESSAGES.length)];
-    feedbackEl.textContent = msg;
-    feedbackEl.classList.remove('shake');
-    // force reflow to restart the animation
+    feedbackEl.classList.remove('write-in');
+    feedbackEl.textContent = '';
     void feedbackEl.offsetWidth;
-    feedbackEl.classList.add('shake');
+    feedbackEl.textContent = msg;
+    feedbackEl.classList.add('write-in');
   }
 
   function revealMap() {
