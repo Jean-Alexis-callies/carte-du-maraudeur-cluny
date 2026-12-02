@@ -24,11 +24,13 @@
       <image href="assets/img/plan-ancienne.jpg" x="0" y="0" width="1774" height="887"/>
 
       <!-- Chemins de marche (invisibles, utilisés pour l'animation) :
-           les deux Z² (rez-de-chaussée et 1er étage), le corridor
-           Gal's Sud, et les deux Gal's à usin's. -->
-      <path id="path-z2-rdc" d="M510,485 L735,485 L735,645 L510,645 Z" fill="none" stroke="none"/>
-      <path id="path-z2-1er" d="M1355,445 L1575,445 L1575,650 L1355,650 Z" fill="none" stroke="none"/>
-      <path id="path-galsud" d="M520,425 L730,425" fill="none" stroke="none"/>
+           les deux Z² (rez-de-chaussée et 1er étage, recalés à
+           l'intérieur des murs et de même taille pour un mouvement
+           synchronisé), la Grande Gal's (1er étage) et les deux
+           Gal's à usin's. -->
+      <path id="path-z2-rdc" d="M575,495 L790,495 L790,670 L575,670 Z" fill="none" stroke="none"/>
+      <path id="path-z2-1er" d="M1395,495 L1610,495 L1610,670 L1395,670 Z" fill="none" stroke="none"/>
+      <path id="path-grande-gals-1er" d="M1305,255 L1305,670" fill="none" stroke="none"/>
       <path id="path-usins-rdc" d="M200,655 L415,655" fill="none" stroke="none"/>
       <path id="path-usins-1er" d="M1030,655 L1245,655" fill="none" stroke="none"/>
 
@@ -52,7 +54,7 @@
         <span class="wave"></span><span class="wave"></span><span class="wave"></span>
       </div>
 
-      <button id="micBtn" class="mic-btn" aria-label="Parler à la carte" title="Dis « Méfait accompli » pour refermer la carte…">
+      <button id="micBtn" class="mic-btn" aria-label="Parler à la carte">
         <svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true">
           <path d="M32 6c-5 0-9 4-9 9v17c0 5 4 9 9 9s9-4 9-9V15c0-5-4-9-9-9z"
                 fill="none" stroke="var(--ink)" stroke-width="2.4"/>

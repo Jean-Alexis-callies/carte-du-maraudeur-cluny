@@ -24,6 +24,17 @@
   --map-ink-r: 85%;
 }
 
+/* Fermeture : le mic et les textes s'effacent vite, pendant que le
+   fond met 7s à se refermer en encre (cf. closeMap() dans map.js). */
+.map-wrap.closing .mic-dock,
+.map-wrap.closing .transcript,
+.map-wrap.closing .feedback-msg,
+.map-wrap.closing .fallback-form {
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  pointer-events: none;
+}
+
 /* --- Le plan occupe toute la page, recadré comme un fond plein écran. --- */
 .plan-svg {
   position: absolute;
