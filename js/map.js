@@ -17,7 +17,10 @@
   const fallbackForm = document.getElementById('fallbackForm');
   const fallbackInput = document.getElementById('fallbackInput');
 
-  const REQUIRED_KEYWORD = 'mefait';
+  // "Méfait accompli" est souvent mal entendu ("mes fesses", "mes fêtes"...) :
+  // on tolère tout ce qui sonne comme "me(s) fait/fesse/fête(s)", suivi
+  // d'un mot qui commence par "accompli" (accompli, accomplie, accomplis...).
+  const SOUNDS_LIKE_MEFAIT = /\bmes?\s*(fe?s+es?|fe?te?s?|fait?s?)\b/;
   const OPTIONAL_KEYWORDS = ['accompli'];
 
   const FAILURE_MESSAGES = [
@@ -38,7 +41,7 @@
 
   function isClosingPhrase(transcript) {
     const n = normalize(transcript);
-    return n.includes(REQUIRED_KEYWORD) && OPTIONAL_KEYWORDS.some((k) => n.includes(k));
+    return SOUNDS_LIKE_MEFAIT.test(n) && OPTIONAL_KEYWORDS.some((k) => n.includes(k));
   }
 
   function renderTranscript(text, onDone) {
@@ -146,6 +149,12 @@
   }
 
   // --- Marcheurs ---
+  const LABEL_ASSETS = {
+    'MT': { href: 'assets/img/etiquette-mt.webp', width: 70, ratio: 1160 / 313 },
+    'Roseau 133': { href: 'assets/img/etiquette-roseau.webp', width: 95, ratio: 1173 / 339 },
+    '.onscrit': { href: 'assets/img/etiquette-onscrit.webp', width: 80, ratio: 1036 / 318 },
+  };
+
   class Walker {
     constructor({ svg, pathEl, name, baseSpeed = 45 }) {
       this.svg = svg;
@@ -172,30 +181,19 @@
       const g = document.createElementNS(SVG_NS, 'g');
       g.setAttribute('class', 'walker-label');
 
-      const text = document.createElementNS(SVG_NS, 'text');
-      text.textContent = this.name;
-      g.appendChild(text);
-
-      const padX = 8;
-      const ribbon = document.createElementNS(SVG_NS, 'path');
-      ribbon.setAttribute('class', 'ribbon');
-      g.insertBefore(ribbon, text);
+      const asset = LABEL_ASSETS[this.name];
+      const w = asset.width;
+      const h = w / asset.ratio;
+      const img = document.createElementNS(SVG_NS, 'image');
+      img.setAttributeNS('http://www.w3.org/1999/xlink', 'href', asset.href);
+      img.setAttribute('href', asset.href);
+      img.setAttribute('x', -w / 2);
+      img.setAttribute('y', -h / 2);
+      img.setAttribute('width', w);
+      img.setAttribute('height', h);
+      g.appendChild(img);
 
       this.svg.querySelector('.walker-labels').appendChild(g);
-
-      // size the ribbon once the text has been laid out
-      requestAnimationFrame(() => {
-        const bbox = text.getBBox();
-        const w = bbox.width + padX * 2;
-        const h = bbox.height + 6;
-        const x0 = -w / 2;
-        const y0 = -h / 2;
-        const tail = 5;
-        ribbon.setAttribute(
-          'd',
-          `M${x0},${y0} L${x0 + w},${y0} L${x0 + w + tail},${y0 + h / 2} L${x0 + w},${y0 + h} L${x0},${y0 + h} L${x0 - tail},${y0 + h / 2} Z`
-        );
-      });
 
       return g;
     }
@@ -244,7 +242,7 @@
       const pt2 = this.pathEl.getPointAtLength(aheadLen);
       const angle = (Math.atan2(pt2.y - pt.y, pt2.x - pt.x) * 180) / Math.PI;
 
-      this.labelGroup.setAttribute('transform', `translate(${pt.x.toFixed(1)} ${(pt.y - 13).toFixed(1)})`);
+      this.labelGroup.setAttribute('transform', `translate(${pt.x.toFixed(1)} ${(pt.y - 20).toFixed(1)})`);
 
       if (Math.abs(this.pos - this.lastStampPos) >= this.stampEvery) {
         this._stampFootprint(pt, angle);
@@ -273,6 +271,8 @@
       { pathId: 'path-z2-rdc', name: 'MT', baseSpeed: 18 },
       { pathId: 'path-z2-1er', name: 'MT', baseSpeed: 18 },
       { pathId: 'path-galsud', name: 'Roseau 133', baseSpeed: 24 },
+      { pathId: 'path-usins-rdc', name: '.onscrit', baseSpeed: 20 },
+      { pathId: 'path-usins-1er', name: '.onscrit', baseSpeed: 20 },
     ]),
   ];
 

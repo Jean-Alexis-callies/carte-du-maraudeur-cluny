@@ -38,22 +38,8 @@
   transition: opacity 3.6s linear;
 }
 
-.walker-label text {
-  font-family: 'MedievalSharp', cursive;
-  fill: var(--ink-red);
-  font-size: 12px;
-  text-anchor: middle;
-  dominant-baseline: middle;
-}
-
-.walker-label .ribbon {
-  fill: #e8d9b0;
-  stroke: var(--ink-red);
-  stroke-width: 1;
-  opacity: 0.92;
-}
-
-/* Les étiquettes restent affichées en permanence (plus de flash). */
+/* Les étiquettes (images fournies par le PM) restent affichées en
+   permanence (plus de flash). */
 .walker-label {
   opacity: 1;
 }
