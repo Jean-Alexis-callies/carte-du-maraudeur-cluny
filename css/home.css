@@ -215,7 +215,7 @@
 
 .reveal.show .see-map-btn {
   animation: reveal-in 1.1s ease forwards;
-  animation-delay: 7.8s;
+  animation-delay: 2s;
 }
 
 @keyframes reveal-in {

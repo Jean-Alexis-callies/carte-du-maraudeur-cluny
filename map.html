@@ -11,35 +11,57 @@
 
   <div class="map-wrap">
 
-    <header class="map-header">
-      <h1>La carte du maraudeur de Cluny</h1>
-      <a href="index.html" class="back-link">← Replier la carte</a>
-    </header>
+    <svg id="floor-ancienne" viewBox="0 0 1774 887" preserveAspectRatio="xMidYMid slice" class="plan-svg" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <!-- Empreinte façon semelle de chaussure (avant-pied + talon
+             séparés, comme sur "step dessin"), pointant vers +x. -->
+        <symbol id="footprint" viewBox="-5 -3 10 6">
+          <ellipse cx="2.1" cy="0" rx="1.9" ry="1.5" fill="var(--ink-soft)"/>
+          <ellipse cx="-2.6" cy="0" rx="1.3" ry="1.1" fill="var(--ink-soft)"/>
+        </symbol>
+      </defs>
 
-    <div class="plan-panel">
-      <svg id="floor-ancienne" viewBox="0 0 1672 941" class="plan-svg" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <!-- Empreinte façon semelle de chaussure (avant-pied + talon
-               séparés, comme sur "step dessin"), pointant vers +x. -->
-          <symbol id="footprint" viewBox="-5 -3 10 6">
-            <ellipse cx="2.1" cy="0" rx="1.9" ry="1.5" fill="var(--ink-soft)"/>
-            <ellipse cx="-2.6" cy="0" rx="1.3" ry="1.1" fill="var(--ink-soft)"/>
-          </symbol>
-        </defs>
+      <image href="assets/img/plan-ancienne.jpg" x="0" y="0" width="1774" height="887"/>
 
-        <image href="assets/img/plan-ancienne.jpg" x="0" y="0" width="1672" height="941"/>
+      <!-- Chemins de marche (invisibles, utilisés pour l'animation) :
+           les deux Z² (rez-de-chaussée et 1er étage) et le corridor
+           Gal's Sud. -->
+      <path id="path-z2-rdc" d="M510,485 L735,485 L735,645 L510,645 Z" fill="none" stroke="none"/>
+      <path id="path-z2-1er" d="M1355,445 L1575,445 L1575,650 L1355,650 Z" fill="none" stroke="none"/>
+      <path id="path-galsud" d="M520,425 L730,425" fill="none" stroke="none"/>
 
-        <!-- Chemins de marche (invisibles, utilisés pour l'animation) :
-             le cloître carré (le "Z&#178;") et le jardin en X au nord. -->
-        <path id="path-cloitre" d="M930,445 L1065,445 L1065,575 L930,575 Z" fill="none" stroke="none"/>
-        <path id="path-jardins" d="M965,250 L1175,250 L1175,310 L965,310 Z" fill="none" stroke="none"/>
+      <!-- Calques de pas -->
+      <g class="footsteps-layer"></g>
+      <!-- Étiquettes des marcheurs -->
+      <g class="walker-labels"></g>
+    </svg>
 
-        <!-- Calques de pas -->
-        <g class="footsteps-layer"></g>
-        <!-- Étiquettes des marcheurs -->
-        <g class="walker-labels"></g>
-      </svg>
+    <p id="transcriptDisplay" class="transcript" aria-live="polite"></p>
+    <p id="feedbackMsg" class="feedback-msg" aria-live="polite"></p>
+
+    <form id="fallbackForm" class="fallback-form hidden">
+      <label for="fallbackInput">Ton navigateur ne sait pas écouter. Écris la formule :</label>
+      <input type="text" id="fallbackInput" autocomplete="off" placeholder="Méfait accompli">
+      <button type="submit">Murmurer</button>
+    </form>
+
+    <div class="mic-dock">
+      <div id="listeningIndicator" class="listening-indicator hidden" aria-live="polite">
+        <span class="wave"></span><span class="wave"></span><span class="wave"></span>
+      </div>
+
+      <button id="micBtn" class="mic-btn" aria-label="Parler à la carte" title="Dis « Méfait accompli » pour refermer la carte…">
+        <svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true">
+          <path d="M32 6c-5 0-9 4-9 9v17c0 5 4 9 9 9s9-4 9-9V15c0-5-4-9-9-9z"
+                fill="none" stroke="var(--ink)" stroke-width="2.4"/>
+          <path d="M16 28v3c0 9 7 16 16 16s16-7 16-16v-3"
+                fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="32" y1="47" x2="32" y2="56" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="23" y1="56" x2="41" y2="56" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </button>
     </div>
+
   </div>
 
   <script src="js/map.js"></script>

@@ -8,6 +8,144 @@
     });
   }
 
+  // --- Fermeture vocale : "Méfait accompli" referme la carte, même
+  // principe de reconnaissance souple que le serment de l'accueil. ---
+  const micBtn = document.getElementById('micBtn');
+  const listeningIndicator = document.getElementById('listeningIndicator');
+  const transcriptEl = document.getElementById('transcriptDisplay');
+  const feedbackEl = document.getElementById('feedbackMsg');
+  const fallbackForm = document.getElementById('fallbackForm');
+  const fallbackInput = document.getElementById('fallbackInput');
+
+  const REQUIRED_KEYWORD = 'mefait';
+  const OPTIONAL_KEYWORDS = ['accompli'];
+
+  const FAILURE_MESSAGES = [
+    "La carte reste ouverte. Ce n'est pas encore la formule.",
+    "Il faut prononcer le méfait accompli pour la refermer.",
+    "La carte n'a pas entendu de méfait... accompli.",
+  ];
+
+  function normalize(str) {
+    return str
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .replace(/[^a-z\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function isClosingPhrase(transcript) {
+    const n = normalize(transcript);
+    return n.includes(REQUIRED_KEYWORD) && OPTIONAL_KEYWORDS.some((k) => n.includes(k));
+  }
+
+  function renderTranscript(text, onDone) {
+    transcriptEl.classList.remove('write-in');
+    transcriptEl.textContent = '';
+    void transcriptEl.offsetWidth;
+    transcriptEl.textContent = text.trim();
+    transcriptEl.classList.add('write-in');
+
+    const PHRASE_ANIM_MS = 1400;
+    if (onDone) setTimeout(onDone, PHRASE_ANIM_MS);
+  }
+
+  function showFailure() {
+    const msg = FAILURE_MESSAGES[Math.floor(Math.random() * FAILURE_MESSAGES.length)];
+    feedbackEl.classList.remove('write-in');
+    feedbackEl.textContent = '';
+    void feedbackEl.offsetWidth;
+    feedbackEl.textContent = msg;
+    feedbackEl.classList.add('write-in');
+  }
+
+  function closeMap() {
+    if (micBtn) micBtn.disabled = true;
+    mapWrap.classList.remove('show');
+    setTimeout(() => {
+      window.location.href = 'index.html';
+    }, 1200);
+  }
+
+  const SpeechRecognitionImpl = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (SpeechRecognitionImpl && micBtn) {
+    const recognition = new SpeechRecognitionImpl();
+    recognition.lang = 'fr-FR';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 4;
+
+    let listening = false;
+
+    micBtn.addEventListener('click', () => {
+      if (listening) return;
+      feedbackEl.textContent = '';
+      transcriptEl.textContent = '';
+      listeningIndicator.classList.remove('hidden');
+      micBtn.classList.add('listening');
+      try {
+        recognition.start();
+        listening = true;
+      } catch (e) {
+        /* already started, ignore */
+      }
+    });
+
+    recognition.addEventListener('result', (event) => {
+      const alternatives = event.results[0];
+      let matched = false;
+      let chosen = alternatives[0].transcript;
+      for (let i = 0; i < alternatives.length; i++) {
+        if (isClosingPhrase(alternatives[i].transcript)) {
+          matched = true;
+          chosen = alternatives[i].transcript;
+          break;
+        }
+      }
+      renderTranscript(chosen, () => {
+        if (matched) closeMap();
+        else showFailure();
+      });
+    });
+
+    recognition.addEventListener('end', () => {
+      listening = false;
+      listeningIndicator.classList.add('hidden');
+      micBtn.classList.remove('listening');
+    });
+
+    recognition.addEventListener('error', (event) => {
+      listening = false;
+      listeningIndicator.classList.add('hidden');
+      micBtn.classList.remove('listening');
+      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+        feedbackEl.textContent = "La carte a besoin d'entendre ta voix : autorise le micro.";
+      } else if (event.error === 'no-speech') {
+        feedbackEl.textContent = "La carte n'a rien entendu. Approche-toi et réessaie.";
+      } else {
+        showFailure();
+      }
+    });
+  } else if (micBtn) {
+    // Navigateur sans reconnaissance vocale : repli sur un champ texte.
+    micBtn.classList.add('hidden');
+    fallbackForm.classList.remove('hidden');
+
+    fallbackForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const value = fallbackInput.value;
+      const matched = isClosingPhrase(value);
+      renderTranscript(value, () => {
+        if (matched) closeMap();
+        else showFailure();
+      });
+      fallbackInput.value = '';
+    });
+  }
+
+  // --- Marcheurs ---
   class Walker {
     constructor({ svg, pathEl, name, baseSpeed = 45 }) {
       this.svg = svg;
@@ -21,7 +159,6 @@
       this.lastStampPos = this.pos;
       this.stampEvery = 14;
       this.footIndex = 0;
-      this.labelVisibleUntil = 0;
       this.pauseUntil = 0;
 
       this.labelGroup = this._buildLabel();
@@ -61,11 +198,6 @@
       });
 
       return g;
-    }
-
-    _flashLabel(duration = 2200) {
-      this.labelVisibleUntil = performance.now() + duration;
-      this.labelGroup.classList.add('visible');
     }
 
     _stampFootprint(pt, angleDeg) {
@@ -113,9 +245,6 @@
       const angle = (Math.atan2(pt2.y - pt.y, pt2.x - pt.x) * 180) / Math.PI;
 
       this.labelGroup.setAttribute('transform', `translate(${pt.x.toFixed(1)} ${(pt.y - 13).toFixed(1)})`);
-      if (now > this.labelVisibleUntil) {
-        this.labelGroup.classList.remove('visible');
-      }
 
       if (Math.abs(this.pos - this.lastStampPos) >= this.stampEvery) {
         this._stampFootprint(pt, angle);
@@ -125,9 +254,8 @@
 
     _onTurn(now) {
       this.speed = this._randomSpeed();
-      // petite pause aléatoire au bout du chemin, et le nom s'affiche
+      // petite pause aléatoire au bout du chemin
       this.pauseUntil = now + (Math.random() * 900 + 200);
-      this._flashLabel();
     }
   }
 
@@ -142,8 +270,9 @@
 
   const walkers = [
     ...initFloor('floor-ancienne', [
-      { pathId: 'path-cloitre', name: 'MT', baseSpeed: 18 },
-      { pathId: 'path-jardins', name: 'Roseau 133', baseSpeed: 24 },
+      { pathId: 'path-z2-rdc', name: 'MT', baseSpeed: 18 },
+      { pathId: 'path-z2-1er', name: 'MT', baseSpeed: 18 },
+      { pathId: 'path-galsud', name: 'Roseau 133', baseSpeed: 24 },
     ]),
   ];
 
