@@ -11,34 +11,55 @@
 
   <div class="map-wrap">
 
-    <svg id="floor-ancienne" viewBox="0 0 1774 887" preserveAspectRatio="xMidYMid slice" class="plan-svg" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <!-- Empreinte façon semelle de chaussure (avant-pied + talon
-             séparés, comme sur "step dessin"), pointant vers +x. -->
-        <symbol id="footprint" viewBox="-5 -3 10 6">
-          <ellipse cx="2.1" cy="0" rx="1.9" ry="1.5" fill="var(--ink-soft)"/>
-          <ellipse cx="-2.6" cy="0" rx="1.3" ry="1.1" fill="var(--ink-soft)"/>
-        </symbol>
-      </defs>
+    <header class="map-banner">
+      <img src="assets/img/plan-title.jpg" alt="Plan de l'ancienne" class="map-banner-img">
+    </header>
 
-      <image href="assets/img/plan-ancienne.jpg" x="0" y="0" width="1774" height="887"/>
+    <img src="assets/img/plan-compass.webp" alt="" aria-hidden="true" class="map-compass">
 
-      <!-- Chemins de marche (invisibles, utilisés pour l'animation) :
-           les deux Z² (rez-de-chaussée et 1er étage, recalés à
-           l'intérieur des murs et de même taille pour un mouvement
-           synchronisé), la Grande Gal's (1er étage) et les deux
-           Gal's à usin's. -->
-      <path id="path-z2-rdc" d="M575,495 L790,495 L790,670 L575,670 Z" fill="none" stroke="none"/>
-      <path id="path-z2-1er" d="M1395,495 L1610,495 L1610,670 L1395,670 Z" fill="none" stroke="none"/>
-      <path id="path-grande-gals-1er" d="M1305,255 L1305,670" fill="none" stroke="none"/>
-      <path id="path-usins-rdc" d="M200,655 L415,655" fill="none" stroke="none"/>
-      <path id="path-usins-1er" d="M1030,655 L1245,655" fill="none" stroke="none"/>
+    <div class="map-floors">
 
-      <!-- Calques de pas -->
-      <g class="footsteps-layer"></g>
-      <!-- Étiquettes des marcheurs -->
-      <g class="walker-labels"></g>
-    </svg>
+      <svg id="floor-rdc" viewBox="0 0 887 717" class="plan-svg" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- Empreinte façon semelle de chaussure (avant-pied + talon
+               séparés, comme sur "step dessin"), pointant vers +x. -->
+          <symbol id="footprint" viewBox="-5 -3 10 6">
+            <ellipse cx="2.1" cy="0" rx="1.9" ry="1.5" fill="var(--ink-soft)"/>
+            <ellipse cx="-2.6" cy="0" rx="1.3" ry="1.1" fill="var(--ink-soft)"/>
+          </symbol>
+        </defs>
+
+        <image href="assets/img/plan-rdc.jpg" x="0" y="0" width="887" height="717"/>
+
+        <!-- Chemin de marche de .onscrit, en Gal's à usin's. -->
+        <path id="path-usins-rdc" d="M200,485 L415,485" fill="none" stroke="none"/>
+
+        <g class="footsteps-layer"></g>
+        <g class="walker-labels"></g>
+      </svg>
+
+      <svg id="floor-1er" viewBox="0 0 887 717" class="plan-svg" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <symbol id="footprint" viewBox="-5 -3 10 6">
+            <ellipse cx="2.1" cy="0" rx="1.9" ry="1.5" fill="var(--ink-soft)"/>
+            <ellipse cx="-2.6" cy="0" rx="1.3" ry="1.1" fill="var(--ink-soft)"/>
+          </symbol>
+        </defs>
+
+        <image href="assets/img/plan-1er.jpg" x="0" y="0" width="887" height="717"/>
+
+        <!-- Chemins de marche : Roseau 133 en Grande Gal's, .onscrit
+             en Gal's à usin's. MT ne marche plus : il est posé en
+             statique à côté de chaque "Z²" (voir placeStatic() dans
+             map.js). -->
+        <path id="path-grande-gals-1er" d="M418,85 L418,500" fill="none" stroke="none"/>
+        <path id="path-usins-1er" d="M143,485 L358,485" fill="none" stroke="none"/>
+
+        <g class="footsteps-layer"></g>
+        <g class="walker-labels"></g>
+      </svg>
+
+    </div>
 
     <p id="transcriptDisplay" class="transcript" aria-live="polite"></p>
     <p id="feedbackMsg" class="feedback-msg" aria-live="polite"></p>

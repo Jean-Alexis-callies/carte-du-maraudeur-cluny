@@ -160,54 +160,61 @@
     '.onscrit': { href: 'assets/img/etiquette-onscrit.webp', width: 80, ratio: 1036 / 318 },
   };
 
-  // Un Walker peut avoir plusieurs "cibles" (un chemin par étage) : un seul
-  // mouvement (position/vitesse/pauses) est projeté sur chacune, pour que
-  // les deux MT du Z² (rez-de-chaussée et 1er) restent toujours à la même
-  // position relative — c'est le même cloître vu depuis les deux étages.
+  function buildLabel(svg, name) {
+    const g = document.createElementNS(SVG_NS, 'g');
+    g.setAttribute('class', 'walker-label');
+
+    const asset = LABEL_ASSETS[name];
+    const w = asset.width;
+    const h = w / asset.ratio;
+    const img = document.createElementNS(SVG_NS, 'image');
+    img.setAttributeNS('http://www.w3.org/1999/xlink', 'href', asset.href);
+    img.setAttribute('href', asset.href);
+    img.setAttribute('x', -w / 2);
+    img.setAttribute('y', -h / 2);
+    img.setAttribute('width', w);
+    img.setAttribute('height', h);
+    g.appendChild(img);
+
+    svg.querySelector('.walker-labels').appendChild(g);
+    return g;
+  }
+
+  // MT est statique, posé à droite du "2" de chaque Z² (rez-de-chaussée
+  // et 1er étage).
+  function placeStatic(svgId, name, x, y) {
+    const svg = document.getElementById(svgId);
+    if (!svg) return;
+    buildLabel(svg, name).setAttribute('transform', `translate(${x} ${y})`);
+  }
+
+  placeStatic('floor-rdc', 'MT', 685, 390);
+  placeStatic('floor-1er', 'MT', 618, 390);
+
   class Walker {
-    constructor({ targets, name, baseSpeed = 45 }) {
-      this.targets = targets.map((t) => ({ ...t, len: t.pathEl.getTotalLength() }));
+    constructor({ svg, pathEl, name, baseSpeed = 45 }) {
+      this.svg = svg;
+      this.pathEl = pathEl;
       this.name = name;
-      this.baseSpeed = baseSpeed;
-      this.refLen = this.targets[0].len;
-      this.pos = Math.random() * this.refLen;
+      this.len = pathEl.getTotalLength();
+      this.pos = Math.random() * this.len;
       this.dir = Math.random() < 0.5 ? 1 : -1;
+      this.baseSpeed = baseSpeed;
       this.speed = this._randomSpeed();
       this.lastStampPos = this.pos;
       this.stampEvery = 14;
       this.footIndex = 0;
       this.pauseUntil = 0;
 
-      this.labelGroups = this.targets.map((t) => this._buildLabel(t));
+      this.labelGroup = buildLabel(svg, name);
     }
 
     _randomSpeed() {
       return this.baseSpeed * (0.75 + Math.random() * 0.6);
     }
 
-    _buildLabel(target) {
-      const g = document.createElementNS(SVG_NS, 'g');
-      g.setAttribute('class', 'walker-label');
-
-      const asset = LABEL_ASSETS[this.name];
-      const w = asset.width;
-      const h = w / asset.ratio;
-      const img = document.createElementNS(SVG_NS, 'image');
-      img.setAttributeNS('http://www.w3.org/1999/xlink', 'href', asset.href);
-      img.setAttribute('href', asset.href);
-      img.setAttribute('x', -w / 2);
-      img.setAttribute('y', -h / 2);
-      img.setAttribute('width', w);
-      img.setAttribute('height', h);
-      g.appendChild(img);
-
-      target.svg.querySelector('.walker-labels').appendChild(g);
-
-      return g;
-    }
-
-    _stampFootprint(target, pt, angleDeg) {
-      const side = this.footIndex % 2 === 0 ? 1 : -1;
+    _stampFootprint(pt, angleDeg) {
+      const side = this.footIndex++ % 2 === 0 ? 1 : -1;
       const perpRad = ((angleDeg + 90) * Math.PI) / 180;
       const offset = 3.4 * side;
       const fx = pt.x + Math.cos(perpRad) * offset;
@@ -222,7 +229,7 @@
       // Le symbole #footprint pointe déjà vers +x à rotation 0°, donc on
       // applique directement l'angle de marche, sans décalage additionnel.
       use.setAttribute('transform', `translate(${fx.toFixed(1)} ${fy.toFixed(1)}) rotate(${angleDeg.toFixed(1)}) scale(1.6)`);
-      target.svg.querySelector('.footsteps-layer').appendChild(use);
+      this.svg.querySelector('.footsteps-layer').appendChild(use);
 
       requestAnimationFrame(() => {
         use.style.opacity = '0';
@@ -235,8 +242,8 @@
 
       this.pos += this.dir * this.speed * dt;
 
-      if (this.pos >= this.refLen) {
-        this.pos = this.refLen;
+      if (this.pos >= this.len) {
+        this.pos = this.len;
         this.dir = -1;
         this._onTurn(now);
       } else if (this.pos <= 0) {
@@ -245,24 +252,17 @@
         this._onTurn(now);
       }
 
-      const frac = this.refLen === 0 ? 0 : this.pos / this.refLen;
-      const stamp = Math.abs(this.pos - this.lastStampPos) >= this.stampEvery;
-      if (stamp) {
+      const pt = this.pathEl.getPointAtLength(this.pos);
+      const aheadLen = Math.min(this.len, Math.max(0, this.pos + this.dir * 2));
+      const pt2 = this.pathEl.getPointAtLength(aheadLen);
+      const angle = (Math.atan2(pt2.y - pt.y, pt2.x - pt.x) * 180) / Math.PI;
+
+      this.labelGroup.setAttribute('transform', `translate(${pt.x.toFixed(1)} ${(pt.y - 20).toFixed(1)})`);
+
+      if (Math.abs(this.pos - this.lastStampPos) >= this.stampEvery) {
+        this._stampFootprint(pt, angle);
         this.lastStampPos = this.pos;
-        this.footIndex++;
       }
-
-      this.targets.forEach((target, i) => {
-        const atLen = frac * target.len;
-        const pt = target.pathEl.getPointAtLength(atLen);
-        const aheadLen = Math.min(target.len, Math.max(0, atLen + this.dir * 2));
-        const pt2 = target.pathEl.getPointAtLength(aheadLen);
-        const angle = (Math.atan2(pt2.y - pt.y, pt2.x - pt.x) * 180) / Math.PI;
-
-        this.labelGroups[i].setAttribute('transform', `translate(${pt.x.toFixed(1)} ${(pt.y - 20).toFixed(1)})`);
-
-        if (stamp) this._stampFootprint(target, pt, angle);
-      });
     }
 
     _onTurn(now) {
@@ -272,17 +272,23 @@
     }
   }
 
-  function targets(svgId, pathIds) {
+  function initFloor(svgId, walkerDefs) {
     const svg = document.getElementById(svgId);
     if (!svg) return [];
-    return pathIds.map((pathId) => ({ svg, pathEl: svg.querySelector(`#${pathId}`) }));
+    return walkerDefs.map(({ pathId, name, baseSpeed }) => {
+      const pathEl = svg.querySelector(`#${pathId}`);
+      return new Walker({ svg, pathEl, name, baseSpeed });
+    });
   }
 
   const walkers = [
-    new Walker({ targets: targets('floor-ancienne', ['path-z2-rdc', 'path-z2-1er']), name: 'MT', baseSpeed: 11 }),
-    new Walker({ targets: targets('floor-ancienne', ['path-grande-gals-1er']), name: 'Roseau 133', baseSpeed: 14 }),
-    new Walker({ targets: targets('floor-ancienne', ['path-usins-rdc']), name: '.onscrit', baseSpeed: 12 }),
-    new Walker({ targets: targets('floor-ancienne', ['path-usins-1er']), name: '.onscrit', baseSpeed: 12 }),
+    ...initFloor('floor-rdc', [
+      { pathId: 'path-usins-rdc', name: '.onscrit', baseSpeed: 12 },
+    ]),
+    ...initFloor('floor-1er', [
+      { pathId: 'path-grande-gals-1er', name: 'Roseau 133', baseSpeed: 14 },
+      { pathId: 'path-usins-1er', name: '.onscrit', baseSpeed: 12 },
+    ]),
   ];
 
   let last = performance.now();

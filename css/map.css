@@ -9,7 +9,10 @@
 .map-wrap {
   position: fixed;
   inset: 0;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
 
   --map-ink-r: 0%;
   mask-image:
@@ -35,13 +38,60 @@
   pointer-events: none;
 }
 
-/* --- Le plan occupe toute la page, recadré comme un fond plein écran. --- */
-.plan-svg {
-  position: absolute;
-  inset: 0;
+/* --- Bandeau du titre, épinglé en haut, et rose des sables, épinglée
+   en haut à gauche : les deux restent visibles pendant qu'on fait
+   défiler les étages en dessous. --- */
+.map-banner {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  flex-shrink: 0;
   width: 100%;
-  height: 100%;
+  line-height: 0;
+}
+
+.map-banner-img {
   display: block;
+  width: 100%;
+  height: auto;
+}
+
+.map-compass {
+  position: fixed;
+  top: 0.4rem;
+  left: 0.4rem;
+  width: 110px;
+  height: auto;
+  z-index: 6;
+  pointer-events: none;
+}
+
+/* --- Les deux étages : côte à côte sur un grand écran, l'un sous
+   l'autre (on scroll) sur mobile. --- */
+.map-floors {
+  display: flex;
+  flex-direction: row;
+}
+
+.plan-svg {
+  display: block;
+  width: 50%;
+  height: auto;
+  aspect-ratio: 887 / 717;
+}
+
+@media (max-width: 760px) {
+  .map-floors {
+    flex-direction: column;
+  }
+
+  .plan-svg {
+    width: 100%;
+  }
+
+  .map-compass {
+    width: 78px;
+  }
 }
 
 .footprint {
