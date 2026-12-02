@@ -80,6 +80,12 @@
   aspect-ratio: 887 / 717;
 }
 
+/* Bord net côte à côte sur grand écran ; bord déchiré assorti quand
+   chaque étage s'affiche seul, en pleine largeur, sur mobile. */
+.plan-img-mobile {
+  display: none;
+}
+
 @media (max-width: 760px) {
   .map-floors {
     flex-direction: column;
@@ -91,6 +97,14 @@
 
   .map-compass {
     width: 78px;
+  }
+
+  .plan-img-desktop {
+    display: none;
+  }
+
+  .plan-img-mobile {
+    display: block;
   }
 }
 
