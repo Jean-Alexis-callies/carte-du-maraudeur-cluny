@@ -180,41 +180,34 @@
     return g;
   }
 
-  // MT est statique, posé à droite du "2" de chaque Z² (rez-de-chaussée
-  // et 1er étage).
-  function placeStatic(svgId, name, x, y) {
-    const svg = document.getElementById(svgId);
-    if (!svg) return;
-    buildLabel(svg, name).setAttribute('transform', `translate(${x} ${y})`);
-  }
-
-  placeStatic('floor-rdc', 'MT', 685, 390);
-  placeStatic('floor-1er', 'MT', 618, 390);
-
+  // Un Walker suit un chemin (bouclé en continu avec `loop: true`, ou
+  // en aller-retour sinon). Avec `targets` (plusieurs {svg, pathEl}),
+  // un seul mouvement est projeté sur chaque chemin : c'est ce qui
+  // synchronise MT entre le rez-de-chaussée et le 1er étage.
   class Walker {
-    constructor({ svg, pathEl, name, baseSpeed = 45 }) {
-      this.svg = svg;
-      this.pathEl = pathEl;
+    constructor({ svg, pathEl, targets, name, baseSpeed = 45, loop = false }) {
+      this.targets = (targets || [{ svg, pathEl }]).map((t) => ({ ...t, len: t.pathEl.getTotalLength() }));
       this.name = name;
-      this.len = pathEl.getTotalLength();
-      this.pos = Math.random() * this.len;
-      this.dir = Math.random() < 0.5 ? 1 : -1;
       this.baseSpeed = baseSpeed;
+      this.loop = loop;
+      this.refLen = this.targets[0].len;
+      this.pos = Math.random() * this.refLen;
+      this.dir = Math.random() < 0.5 ? 1 : -1;
       this.speed = this._randomSpeed();
       this.lastStampPos = this.pos;
       this.stampEvery = 14;
       this.footIndex = 0;
       this.pauseUntil = 0;
 
-      this.labelGroup = buildLabel(svg, name);
+      this.labelGroups = this.targets.map((t) => buildLabel(t.svg, name));
     }
 
     _randomSpeed() {
       return this.baseSpeed * (0.75 + Math.random() * 0.6);
     }
 
-    _stampFootprint(pt, angleDeg) {
-      const side = this.footIndex++ % 2 === 0 ? 1 : -1;
+    _stampFootprint(target, pt, angleDeg) {
+      const side = this.footIndex % 2 === 0 ? 1 : -1;
       const perpRad = ((angleDeg + 90) * Math.PI) / 180;
       const offset = 3.4 * side;
       const fx = pt.x + Math.cos(perpRad) * offset;
@@ -229,7 +222,7 @@
       // Le symbole #footprint pointe déjà vers +x à rotation 0°, donc on
       // applique directement l'angle de marche, sans décalage additionnel.
       use.setAttribute('transform', `translate(${fx.toFixed(1)} ${fy.toFixed(1)}) rotate(${angleDeg.toFixed(1)}) scale(1.6)`);
-      this.svg.querySelector('.footsteps-layer').appendChild(use);
+      target.svg.querySelector('.footsteps-layer').appendChild(use);
 
       requestAnimationFrame(() => {
         use.style.opacity = '0';
@@ -238,31 +231,47 @@
     }
 
     step(now, dt) {
-      if (now < this.pauseUntil) return;
+      if (this.loop) {
+        this.pos = ((this.pos + this.speed * dt) % this.refLen + this.refLen) % this.refLen;
+      } else {
+        if (now < this.pauseUntil) return;
 
-      this.pos += this.dir * this.speed * dt;
+        this.pos += this.dir * this.speed * dt;
 
-      if (this.pos >= this.len) {
-        this.pos = this.len;
-        this.dir = -1;
-        this._onTurn(now);
-      } else if (this.pos <= 0) {
-        this.pos = 0;
-        this.dir = 1;
-        this._onTurn(now);
+        if (this.pos >= this.refLen) {
+          this.pos = this.refLen;
+          this.dir = -1;
+          this._onTurn(now);
+        } else if (this.pos <= 0) {
+          this.pos = 0;
+          this.dir = 1;
+          this._onTurn(now);
+        }
       }
 
-      const pt = this.pathEl.getPointAtLength(this.pos);
-      const aheadLen = Math.min(this.len, Math.max(0, this.pos + this.dir * 2));
-      const pt2 = this.pathEl.getPointAtLength(aheadLen);
-      const angle = (Math.atan2(pt2.y - pt.y, pt2.x - pt.x) * 180) / Math.PI;
+      const frac = this.refLen === 0 ? 0 : this.pos / this.refLen;
+      const aheadFrac = this.loop
+        ? (this.pos + 1) % this.refLen / this.refLen
+        : Math.min(1, Math.max(0, (this.pos + this.dir * 2) / this.refLen));
 
-      this.labelGroup.setAttribute('transform', `translate(${pt.x.toFixed(1)} ${(pt.y - 20).toFixed(1)})`);
-
-      if (Math.abs(this.pos - this.lastStampPos) >= this.stampEvery) {
-        this._stampFootprint(pt, angle);
+      const delta = this.loop
+        ? (this.pos - this.lastStampPos + this.refLen) % this.refLen
+        : Math.abs(this.pos - this.lastStampPos);
+      const stamp = delta >= this.stampEvery;
+      if (stamp) {
         this.lastStampPos = this.pos;
+        this.footIndex++;
       }
+
+      this.targets.forEach((target, i) => {
+        const pt = target.pathEl.getPointAtLength(frac * target.len);
+        const pt2 = target.pathEl.getPointAtLength(aheadFrac * target.len);
+        const angle = (Math.atan2(pt2.y - pt.y, pt2.x - pt.x) * 180) / Math.PI;
+
+        this.labelGroups[i].setAttribute('transform', `translate(${pt.x.toFixed(1)} ${(pt.y - 20).toFixed(1)})`);
+
+        if (stamp) this._stampFootprint(target, pt, angle);
+      });
     }
 
     _onTurn(now) {
@@ -270,6 +279,12 @@
       // petite pause aléatoire au bout du chemin
       this.pauseUntil = now + (Math.random() * 900 + 200);
     }
+  }
+
+  function targetsFor(svgId, pathIds) {
+    const svg = document.getElementById(svgId);
+    if (!svg) return [];
+    return pathIds.map((pathId) => ({ svg, pathEl: svg.querySelector(`#${pathId}`) }));
   }
 
   function initFloor(svgId, walkerDefs) {
@@ -289,6 +304,15 @@
       { pathId: 'path-grande-gals-1er', name: 'Roseau 133', baseSpeed: 14 },
       { pathId: 'path-usins-1er', name: '.onscrit', baseSpeed: 12 },
     ]),
+    new Walker({
+      targets: [
+        ...targetsFor('floor-rdc', ['path-z2-loop-rdc']),
+        ...targetsFor('floor-1er', ['path-z2-loop-1er']),
+      ],
+      name: 'MT',
+      baseSpeed: 18,
+      loop: true,
+    }),
   ];
 
   let last = performance.now();

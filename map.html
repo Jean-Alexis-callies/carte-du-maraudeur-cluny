@@ -35,8 +35,11 @@
         <image href="assets/img/plan-rdc.jpg" x="0" y="0" width="887" height="717" class="plan-img-desktop"/>
         <image href="assets/img/plan-rdc-mobile.jpg" x="0" y="0" width="887" height="717" class="plan-img-mobile"/>
 
-        <!-- Chemin de marche de .onscrit, en Gal's à usin's. -->
+        <!-- Chemin de marche de .onscrit, en Gal's à usin's, et boucle
+             fermée de MT autour du "Z²" (synchronisée avec celle du
+             1er étage, même taille de boucle). -->
         <path id="path-usins-rdc" d="M200,485 L415,485" fill="none" stroke="none"/>
+        <path id="path-z2-loop-rdc" d="M588,359 L668,359 L668,429 L588,429 Z" fill="none" stroke="none"/>
 
         <g class="footsteps-layer"></g>
         <g class="walker-labels"></g>
@@ -56,11 +59,12 @@
         <image href="assets/img/plan-1er-mobile.jpg" x="0" y="0" width="887" height="717" class="plan-img-mobile"/>
 
         <!-- Chemins de marche : Roseau 133 en Grande Gal's, .onscrit
-             en Gal's à usin's. MT ne marche plus : il est posé en
-             statique à côté de chaque "Z²" (voir placeStatic() dans
-             map.js). -->
+             en Gal's à usin's, et boucle fermée de MT autour du "Z²"
+             (synchronisée avec celle du rez-de-chaussée, même taille
+             de boucle). -->
         <path id="path-grande-gals-1er" d="M418,85 L418,500" fill="none" stroke="none"/>
         <path id="path-usins-1er" d="M143,485 L358,485" fill="none" stroke="none"/>
+        <path id="path-z2-loop-1er" d="M521,359 L601,359 L601,429 L521,429 Z" fill="none" stroke="none"/>
 
         <g class="footsteps-layer"></g>
         <g class="walker-labels"></g>
