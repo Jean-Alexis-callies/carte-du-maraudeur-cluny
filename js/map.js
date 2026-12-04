@@ -155,9 +155,9 @@
 
   // --- Marcheurs ---
   const LABEL_ASSETS = {
-    'MT': { href: 'assets/img/etiquette-mt.webp', width: 70, ratio: 1160 / 313 },
-    'Roseau 133': { href: 'assets/img/etiquette-roseau.webp', width: 95, ratio: 1173 / 339 },
-    '.onscrit': { href: 'assets/img/etiquette-onscrit.webp', width: 80, ratio: 1036 / 318 },
+    'MT': { href: 'assets/img/etiquette-mt.webp', width: 93, ratio: 1160 / 313 },
+    'Roseau 133': { href: 'assets/img/etiquette-roseau.webp', width: 127, ratio: 1173 / 339 },
+    '.onscrit': { href: 'assets/img/etiquette-onscrit.webp', width: 107, ratio: 1036 / 318 },
   };
 
   function buildLabel(svg, name) {
