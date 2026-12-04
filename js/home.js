@@ -14,12 +14,10 @@
   const OPTIONAL_KEYWORDS = ['jure', 'intention'];
 
   const FAILURE_MESSAGES = [
-    "La carte reste muette. Tes intentions ne sont pas encore assez mauvaises.",
-    "Ceci n'est pas la formule, voyageur.",
-    "Le parchemin se froisse de mécontentement.",
-    "Mr Rusard a été alerté de ta présence.",
-    "La carte préfère garder ses secrets.",
-    "Hmm… ni assez solennel, ni assez mauvais. Réessaie.",
+    "Tu te tuysseras",
+    "Pas lar's, essaye encore",
+    "T'es Zasser's ? essaye encore",
+    "C'est reun's, essaye encore",
   ];
 
   function normalize(str) {
