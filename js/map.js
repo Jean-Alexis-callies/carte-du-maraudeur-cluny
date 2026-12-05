@@ -77,9 +77,47 @@
     }, 7000);
   }
 
+  // Demande l'autorisation du micro dès le chargement de la page si elle
+  // n'a pas déjà été accordée, au lieu d'attendre le premier clic sur le
+  // bouton (qui la déclenche de toute façon implicitement via
+  // recognition.start(), mais sans qu'on puisse réagir à un refus avant
+  // que l'utilisateur ait déjà essayé de parler).
+  function ensureMicPermission() {
+    if (!navigator.permissions || !navigator.permissions.query) return;
+
+    navigator.permissions
+      .query({ name: 'microphone' })
+      .then((status) => {
+        const react = () => {
+          if (status.state === 'denied') {
+            feedbackEl.textContent =
+              "La carte a besoin d'entendre ta voix : autorise le micro dans les réglages du navigateur.";
+          } else if (status.state === 'prompt') {
+            // Déclenche la demande d'autorisation du navigateur tout de
+            // suite ; on ne garde pas le flux, SpeechRecognition gère sa
+            // propre capture ensuite.
+            navigator.mediaDevices
+              .getUserMedia({ audio: true })
+              .then((stream) => stream.getTracks().forEach((track) => track.stop()))
+              .catch(() => {
+                /* Refusé ou pas de micro : le clic sur le bouton réessaiera normalement. */
+              });
+          }
+        };
+        react();
+        status.onchange = react;
+      })
+      .catch(() => {
+        /* API Permissions indisponible pour "microphone" sur ce navigateur :
+           tant pis, le clic sur le micro déclenchera la demande comme avant. */
+      });
+  }
+
   const SpeechRecognitionImpl = window.SpeechRecognition || window.webkitSpeechRecognition;
 
   if (SpeechRecognitionImpl && micBtn) {
+    ensureMicPermission();
+
     const recognition = new SpeechRecognitionImpl();
     recognition.lang = 'fr-FR';
     recognition.interimResults = false;
